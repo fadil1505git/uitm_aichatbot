@@ -1,0 +1,10 @@
+langchain
+langchain-ollama
+langchain-community
+chromadb
+unstructured[local-inference]
+pypdf
+beautifulsoup4
+requests
+streamlit
+python-dotenv

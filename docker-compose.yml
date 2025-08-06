@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    command: serve
+
+  chatbot:
+    build: .
+    container_name: uitm-chatbot
+    ports:
+      - "8501:8501"
+    volumes:
+      - .//app/data
+      - ./faq.pdf:/app/faq.pdf:ro
+      - ./logs:/app/logs
+    depends_on:
+      - ollama
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    restart: unless-stopped
+    command: >
+      sh -c "
+      echo '⏳ Waiting for Ollama to start...' &&
+      ollama wait &&
+      echo '✅ Ollama is ready. Building knowledge base...' &&
+      python app.py &&
+      echo '🚀 Starting Streamlit UI...' &&
+      streamlit run ui.py --server.port=8501 --server.address=0.0.0.0 --browser.gatherUsageStats=false
+      "
+
+volumes:
+  ollama_data:
